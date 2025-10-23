@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warranty Wizard Chatbot</title>
+  <style>
+    /* Reset and base */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f6fa;
+  color: #1a1a1a;
+}
+
+/* Header */
+header {
+  padding: 0.75rem 1.5rem;
+  color: white;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.header-background {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-image: url('/static/bg.jpg');
+  background-size: cover;
+  background-position: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0 0 8px 8px; /* optional rounded corners */
+}
+
+header img.logo {
+  height: 32px;
+  width: auto;
+  z-index: 1; /* ensure logo is above background */
+}
+
+header .title {
+  flex-grow: 1;
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  font-family: 'Georgia', serif; /* example of changed font style */
+  /* font-style: italic;  example: italic style */
+  color: white; /* ensure text is visible on background */
+  z-index: 1;
+}
+
+/* Sidebar */
+.sidebar {
+  background: #f9fbff;
+  border-radius: 8px;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.1);
+  min-width: 280px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: 0.9rem;
+  user-select: none;
+}
+.sidebar button.refresh-btn,
+.sidebar .expand-btn {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #003366;
+  border-radius: 6px;
+  background: transparent;
+  color: #003366;
+  font-size: 20px;
+  cursor: pointer;
+  align-self: flex-start;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+.sidebar button.refresh-btn:hover,
+.sidebar .expand-btn:hover {
+  background-color: #d7e1ff;
+}
+.filter-group label {
+  font-weight: 600;
+  color: #003366;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.3rem;
+  width: 180px; /* fixed width */
+  min-width: 180px; /* optional: ensure minimum width */
+}
+.filter-group label .help-icon {
+  font-size: 14px;
+  color: #999;
+  cursor: help;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  user-select: none;
+}
+
+/* Custom Multi-Select Styles */
+.custom-multiselect {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  font-size: 0.9rem;
+  color: #003366;
+  user-select: none;
+}
+
+.custom-multiselect .selected-items {
+  border: 1px solid #003366;
+  border-radius: 6px;
+  background-color: #e6f0ff;
+  padding: 6px 8px;
+  min-height: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.custom-multiselect .selected-item {
+  background-color: #003366;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.custom-multiselect .selected-item:hover {
+  background-color: #0055a5;
+}
+
+.custom-multiselect .selected-item .remove-btn {
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-multiselect .dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #003366;
+  border-radius: 0 0 6px 6px;
+  background-color: white;
+  z-index: 1000;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  display: none;
+  flex-direction: column;
+}
+
+.custom-multiselect.open .dropdown {
+  display: flex;
+}
+
+.custom-multiselect .dropdown .filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: none;
+  border-bottom: 1px solid #003366;
+  font-size: 0.9rem;
+  color: #003366;
+  outline: none;
+}
+
+.custom-multiselect .dropdown .option {
+  padding: 6px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-multiselect .dropdown .option.selected {
+  background-color: #d7e1ff;
+  font-weight: 700;
+}
+
+.custom-multiselect .dropdown .option:hover,
+.custom-multiselect .dropdown .option.highlight {
+  background-color: #b0c4ff;
+}
+
+/* Year Range */
+.year-range {
+  font-size: 0.85rem;
+  color: #003366;
+  font-weight: 600;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  user-select: none;
+}
+.year-range span {
+  margin-right: 1rem;
+  font-weight: 700;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 6px;
+  background: #003366;
+  outline: none;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #003366;
+  cursor: pointer;
+  border: 2px solid white;
+  margin-top: -6px;
+  transition: background-color 0.2s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  background-color: #0055a5;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #003366;
+  cursor: pointer;
+  border: 2px solid white;
+  transition: background-color 0.2s ease;
+}
+input[type="range"]::-moz-range-thumb:hover {
+  background-color: #0055a5;
+}
+
+/* Main Chat Area */
+.main-chat {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-height: 0; /* Important to allow children to shrink */
+  background: #f9fbff;
+  border-radius: 8px;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.1);
+  padding: 1.5rem 2rem;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.container{
+    display: flex;
+}
+/* Buttons */
+button.new-chat-btn,
+button.export-btn,
+.send-button,
+.further-send-button {
+  border: 2px solid #003366;
+  background: transparent;
+  color: #003366;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease;
+  width:fit-content;
+  align-self: flex-start;
+}
+button.new-chat-btn:hover,
+button.export-btn:hover,
+.send-button:hover,
+.further-send-button:hover {
+  background-color: #d7e1ff;
+}
+
+/* Summary radio buttons */
+.summary-options label {
+  color: #003366;
+  font-weight: 600;
+  cursor: pointer;
+}
+.summary-options input[type="radio"] {
+  accent-color: #003366;
+  cursor: pointer;
+}
+.summary-options input[type="radio"]:disabled + span {
+  color: #999;
+  cursor: not-allowed;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* push items to edges */
+  gap: 1rem;
+}
+
+.summary-options {
+  border: none; /* remove border lines */
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1rem;
+}
+
+.summary-options label .help-icon {
+  font-size: 14px;
+  color: #999;
+  cursor: help;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  user-select: none;
+  margin-left: 0.25rem;
+}
+
+.summary-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #003366;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Predefined question buttons */
+.predefined-questions button {
+  flex: 1 1 200px;
+  border: 2px solid #003366;
+  background: #d7e1ff;
+  color: #003366;
+  font-size: 0.9rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.3;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+.predefined-questions button:hover {
+  background-color: #b0c4ff;
+}
+
+/* Textareas */
+textarea.question-input,
+textarea.further-question-input {
+    width: 100%;
+  resize: vertical;
+  min-height: 80px;
+  max-height: 120px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 1.5px solid #003366;
+  font-family: inherit;
+  color: #003366;
+  background-color: #e6f0ff;
+  transition: background-color 0.2s ease;
+}
+textarea.question-input:focus,
+textarea.further-question-input:focus {
+  outline: none;
+  background-color: #ffffff;
+}
+
+/* Chat response area */
+.chat-response {
+  /* flex-grow: 1; Allow chat response to fill available vertical space */
+  overflow-y: auto;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #003366;
+  margin-top: 1rem;
+  padding-right: 0.5rem;
+  user-select: text;
+  height: 50vh;
+}
+
+/* Reference dropdown */
+.reference-container label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #003366;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+select.reference-select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1.5px solid #003366;
+  font-size: 0.9rem;
+  background-color: #e6f0ff;
+  color: #003366;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+select.reference-select:focus {
+  outline: none;
+  background-color: #ffffff;
+}
+
+/* Force the select dropdown to have a fixed width */
+select {
+  width: 250px; /* fixed width for the select box */
+  min-width: 250px;
+  max-width: 250px;
+}
+
+/* Optional: to ensure the dropdown options box is at least 280px wide */
+select option {
+  width: 250px;
+}
+
+.sidebar {
+  min-width: 280px;
+  max-width: 280px; /* fix width */
+  overflow: visible; /* allow children to expand */
+}
+
+.filter-group {
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+/* Loader container */
+#loader {
+  text-align: center;
+  margin: 1rem 0;
+  color: #003366;
+}
+
+#overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+            z-index: 5;
+           
+        }
+
+  </style>
+</head>
+<body>
+  <div id="overlay" style="visibility:hidden;"></div>
+  <header>
+  <div class="header-background">
+    <img src="/static/Logo.png" alt="Marsh Logo" class="logo" />
+    <div class="title">Warranty Wizard</div>
+  </div>
+  </header>
+
+   <!-- Loader GIF -->
+    <div id="loader" aria-live="polite" role="status" style="display:none; align-items:center; justify-content:center; margin: 1rem 0; position:absolute; z-index:10; width:100vw;height:80vh;">
+      <img src="/static/Loader2.gif" alt="Loading..." style="width:10vw;" />
+    </div>
+  <div class="container">
+    <aside class="sidebar" aria-label="Filters Panel">
+      <button class="refresh-btn" title="Reset Filters" aria-label="Reset Filters">&#x21bb;</button>
+
+      <div class="filter-group">
+        <label for="industry-select">Select Industry <span class="help-icon" title="Industry body for which you would like to search the warranty nuggets">?</span></label>
+        <div class="custom-multiselect" data-select-id="industry-select"></div>
+        <select id="industry-select" name="industry" multiple size="6" style="display:none;">
+          {% for industry in industries %}
+            <option value="{{ industry }}">{{ industry }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="context-select">Select Context <span class="help-icon" title="Context summarizes key aspects of warranty data and insights, including sales, market dynamics, consumer behavior, company reputation, regulations, technology, policies, surveys, comparisons, trends, expert quotes, and pricing">?</span></label>
+        <div class="custom-multiselect" data-select-id="context-select"></div>
+        <select id="context-select" name="context" multiple size="6" style="display:none;">
+          {% for context in contexts %}
+            <option value="{{ context }}">{{ context }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="service-select">Select Service Offerings <span class="help-icon" title="Service offerings refer to the specific services a company provides to its customers to meet their needs or solve particular problems. They represent the value propositions that businesses deliver through various service products or solutions">?</span></label>
+        <div class="custom-multiselect" data-select-id="service-select"></div>
+        <select id="service-select" name="service" multiple size="6" style="display:none;">
+          {% for service_offering in service_offerings %}
+            <option value="{{ service_offering }}">{{ service_offering }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="year-range" aria-label="Select Year Range">
+        <div class="filter-group" style="margin-bottom: 0.5rem;">
+            <label for="year-start-input">Start Year: <span class="help-icon" title="Enter the Start Year">?</span></label>
+            <input 
+            type="number" 
+            id="year-start-input" 
+            name="year-start" 
+            min="2015" 
+            max="2025" 
+            value="2015" 
+            aria-label="Start Year" 
+            style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #003366; font-size: 0.9rem; color: #003366; background-color: #e6f0ff;"
+            />
+        </div>
+        <div class="filter-group">
+            <label for="year-end-input">End Year: <span class="help-icon" title="Enter the End Year">?</span></label>
+            <input 
+            type="number" 
+            id="year-end-input" 
+            name="year-end" 
+            min="2015" 
+            max="2025" 
+            value="2025" 
+            aria-label="End Year" 
+            style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #003366; font-size: 0.9rem; color: #003366; background-color: #e6f0ff;"
+            />
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="company-select">Select Company Name <span class="help-icon" title="Company for which you would like to search the warranty nuggets">?</span></label>
+        <div class="custom-multiselect" data-select-id="company-select"></div>
+        <select id="company-select" name="company" multiple size="6" style="display:none;">
+          {% for company in companies %}
+            <option value="{{ company }}">{{ company }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="org-class-select">Select Organization Classification <span class="help-icon" title="Organization Classification categorizes entities involved in warranty policies and management">?</span></label>
+        <div class="custom-multiselect" data-select-id="org-class-select"></div>
+        <select id="org-class-select" name="org-classification" multiple size="6" style="display:none;">
+          {% for organization_classification in organization_classifications %}
+            <option value="{{ organization_classification }}">{{ organization_classification }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="coverage-select">Select Coverage Type <span class="help-icon" title="Coverage Type refers to the specific category or scope of protection provided under a warranty or insurance policy">?</span></label>
+        <div class="custom-multiselect" data-select-id="coverage-select"></div>
+        <select id="coverage-select" name="coverage" multiple size="6" style="display:none;">
+          {% for coverage_type in coverage_types %}
+            <option value="{{ coverage_type }}">{{ coverage_type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </aside>
+
+    <main class="main-chat" role="main" aria-label="Chatbot Main Area">
+      <div class="top-row">
+        <button class="new-chat-btn" id="new-chat-btn" type="button">New Chat</button>
+        
+        <fieldset class="summary-options" aria-label="Summary Options">
+          <label>
+            <input type="radio" name="summary" value="concise" checked />
+            <span>Concise Summary</span>
+            <span class="help-icon" title="A brief summary highlighting key points.">?</span>
+          </label>
+          <label>
+            <input type="radio" name="summary" value="detailed" />
+            <span>Detailed Summary</span>
+            <span class="help-icon" title="An in-depth summary with detailed information.">?</span>
+          </label>
+          <!-- <label>
+            <input type="radio" name="summary" value="all" disabled />
+            <span>All Summary</span>
+          </label> -->
+        </fieldset>
+        
+      </div>
+
+      <div class="greeting" aria-live="polite">Hi there! What would you like to know?</div>
+
+     
+
+      <section class="chat-response" id="chat-response" aria-live="polite" aria-atomic="true" tabindex="0">
+        <!-- Chatbot answers will appear here -->
+      </section>
+
+      <form id="question-form" class="question-input-group" aria-label="User Question Input" style="display: flex;width:100%;gap:1rem;">
+        <div style="width:90%">
+            <label for="user-question">Question:</label>
+            <textarea id="user-question" class="question-input" name="user-question" placeholder="e.g., Tell me something about Marsh McLennan" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="send-button" aria-label="Send Question" style="align-self: flex-end;">&#9658;</button>
+      </form>
+
+      <button class="export-btn" id="export-excel-btn" type="button">Export to Excel</button>
+
+      <hr class="separator" />
+    </main>
+  </div>
+
+  <script>
+    let SCRIPT_ID = ""
+    document.addEventListener("DOMContentLoaded", () => {
+    let userQueries = [];
+    let answers = [];
+    let overlay = document.getElementById("overlay");
+
+    let questionForm = document.getElementById("question-form");
+    let userQuestionInput = document.getElementById("user-question");
+    let chatResponse = document.getElementById("chat-response");
+    let exportBtn = document.getElementById("export-excel-btn");
+    let loader = document.getElementById("loader");
+    let sendButton = questionForm.querySelector("button[type='submit']");
+
+    function appendChatMessage(sender, message) {
+        const messageElem = document.createElement("div");
+        messageElem.style.marginBottom = "1rem";
+        if (sender === "user") {
+        messageElem.style.fontWeight = "700";
+        messageElem.style.color = "#003366";
+        messageElem.textContent = "You: " + message;
+        } else if (sender === "bot") {
+        messageElem.style.whiteSpace = "pre-wrap";
+        messageElem.textContent = message;
+        }
+        chatResponse.appendChild(messageElem);
+        chatResponse.scrollTo({ top: chatResponse.scrollHeight, behavior: "smooth" });
+    }
+
+    async function sendQuestion(question) {
+        console.log("STARTING")
+        appendChatMessage("user", question);
+
+        overlay.style.visibility = "visible";
+        loader.style.display = "flex";          // Show GIF loader
+        sendButton.disabled = true;               // Disable send button
+
+        // Defer fetch to allow UI update and loader display
+        await new Promise(requestAnimationFrame);
+
+        // Get selected summary option
+        const summaryOption = document.querySelector('input[name="summary"]:checked')?.value || "concise";
+
+        // Collect filter values from selects and inputs
+        function getSelectedFilterValues() {
+          // Helper to get all selected values from a multi-select as an array
+          // Returns [""] if none selected
+          const getMultiSelectValues = (id) => {
+              const el = document.getElementById(id);
+              if (!el) return [""];
+              const selected = Array.from(el.selectedOptions).map(option => option.value).filter(v => v);
+              return selected.length > 0 ? selected : [""];
+          };
+
+          // For year range, get start and end and combine as a string range or [""] if none
+          const yearStart = document.getElementById("year-start-input")?.value || "";
+          const yearEnd = document.getElementById("year-end-input")?.value || "";
+          let yearRange = "";
+          if (yearStart && yearEnd) {
+              yearRange = `${yearStart}-${yearEnd}`;
+          } else if (yearStart) {
+              yearRange = yearStart;
+          } else if (yearEnd) {
+              yearRange = yearEnd;
+          }
+          const yearRangeArr = yearRange ? [yearRange] : [""];
+
+          return {
+              "Industry": getMultiSelectValues("industry-select"),
+              "Context": getMultiSelectValues("context-select"),
+              "Service Offerings": getMultiSelectValues("service-select"),
+              "Year Range": yearRangeArr,
+              //"Year Range": yearRange,
+              "Company Name": getMultiSelectValues("company-select"),
+              "Organization Classification": getMultiSelectValues("org-class-select"),
+              "Coverage Type": getMultiSelectValues("coverage-select")
+          };
+      }
+
+        const filters = getSelectedFilterValues();
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question, summary: summaryOption, filters }),
+            });
+            const data = await response.json();
+            if (data.answer) {
+                appendChatMessage("bot", data.answer);
+
+                if (Array.isArray(data.user_queries) && Array.isArray(data.answers)) {
+                    userQueries.length = 0;
+                    answers.length = 0;
+                    data.user_queries.forEach(q => userQueries.push(q));
+                    data.answers.forEach(a => answers.push(a));
+                }
+            } else {
+                appendChatMessage("bot", "Sorry, no answer received.");
+            }
+        } catch (err) {
+            appendChatMessage("bot", "Error communicating with server.");
+        } finally {
+            overlay.style.visibility = "hidden";
+            loader.style.display = "none";       // Hide GIF loader
+            sendButton.disabled = false;          // Enable send button
+        }
+        console.log("ENDING")
+    }
+
+    questionForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const question = userQuestionInput.value.trim();
+        if (!question) return;
+        userQuestionInput.value = "";
+        userQuestionInput.disabled = true;
+        sendQuestion(question).finally(() => {
+        userQuestionInput.disabled = false;
+        userQuestionInput.focus();
+        });
+    });
+
+    exportBtn.addEventListener("click", async () => {
+        if (userQueries.length === 0 || answers.length === 0) {
+        alert("No chat history to export.");
+        return;
+        }
+        try {
+        const response = await fetch("/api/export_history", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_queries: userQueries, answers: answers }),
+        });
+        if (!response.ok) {
+            const errorData = await response.json();
+            alert("Export failed: " + (errorData.error || "Unknown error"));
+            return;
+        }
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "chat_history.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        } catch (error) {
+        alert("Error exporting chat history.");
+        console.error(error);
+        }
+    });
+
+    let newChatBtn = document.getElementById("new-chat-btn");
+    newChatBtn.addEventListener("click", async () => {
+        try {
+            const response = await fetch("/api/clear_history", { method: "POST" });
+            if (response.ok) {
+                // Clear chat display and reset frontend history arrays
+                chatResponse.innerHTML = "";
+                userQueries.length = 0;
+                answers.length = 0;
+                userQuestionInput.value = "";
+                userQuestionInput.focus();
+            } else {
+                alert("Failed to clear chat history.");
+            }
+        } catch (error) {
+            alert("Error clearing chat history.");
+            console.error(error);
+        }
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        await fetch("/api/clear_history", { method: "POST" });
+        chatResponse.innerHTML = "";
+        userQueries.length = 0;
+        answers.length = 0;
+        userQuestionInput.value = "";
+      } catch (error) {
+        console.error("Failed to clear chat history on page load", error);
+      }
+    });
+
+    let refreshBtn = document.querySelector(".sidebar .refresh-btn");
+      refreshBtn.addEventListener("click", () => {
+        // Reset all select elements inside sidebar
+        const selects = document.querySelectorAll(".sidebar select");
+        selects.forEach(select => {
+          select.selectedIndex = -1; // reset all selections
+        });
+
+        // Reset all number inputs inside sidebar (year start/end)
+        const numberInputs = document.querySelectorAll(".sidebar input[type='number']");
+        numberInputs.forEach(input => {
+          // Reset to default values (you can customize these if needed)
+          if (input.id === "year-start-input") {
+            input.value = input.min || "";
+          } else if (input.id === "year-end-input") {
+            input.value = input.max || "";
+          } else {
+            input.value = "";
+          }
+        });
+
+        // Also update custom multi-select UI to reflect reset
+        const customMultiSelects = document.querySelectorAll(".custom-multiselect");
+        customMultiSelects.forEach(container => {
+          const event = new Event('resetCustomMultiSelect');
+          container.dispatchEvent(event);
+        });
+      });
+
+    });
+
+    // Custom Multi-Select Class with filter input
+    class CustomMultiSelect {
+      constructor(container) {
+        this.container = container;
+        this.selectId = container.dataset.selectId;
+        this.selectElem = document.getElementById(this.selectId);
+        this.selectedValues = new Set();
+        this.filterText = "";
+
+        this.createUI();
+        this.attachEvents();
+        this.syncFromNativeSelect();
+
+        // Listen for external reset event
+        this.container.addEventListener('resetCustomMultiSelect', () => {
+          this.selectedValues.clear();
+          this.filterText = "";
+          this.updateUI();
+        });
+      }
+
+      createUI() {
+        // Create selected items container
+        this.selectedItemsContainer = document.createElement("div");
+        this.selectedItemsContainer.className = "selected-items";
+        this.container.appendChild(this.selectedItemsContainer);
+
+        // Create dropdown container
+        this.dropdown = document.createElement("div");
+        this.dropdown.className = "dropdown";
+
+        // Create filter input
+        this.filterInput = document.createElement("input");
+        this.filterInput.type = "text";
+        this.filterInput.className = "filter-input";
+        this.filterInput.placeholder = "Type to filter...";
+        this.dropdown.appendChild(this.filterInput);
+
+        // Create options container
+        this.optionsContainer = document.createElement("div");
+        this.dropdown.appendChild(this.optionsContainer);
+
+        this.container.appendChild(this.dropdown);
+
+        // Populate dropdown options
+        this.renderOptions();
+      }
+
+      renderOptions() {
+        this.optionsContainer.innerHTML = "";
+        // Separate selected and unselected options
+        const options = Array.from(this.selectElem.options);
+
+        // Filter options by filterText (case-insensitive)
+        const filterLower = this.filterText.toLowerCase();
+        const filteredOptions = options.filter(opt => opt.text.toLowerCase().includes(filterLower));
+
+        const selectedOptions = filteredOptions.filter(opt => this.selectedValues.has(opt.value));
+        const unselectedOptions = filteredOptions.filter(opt => !this.selectedValues.has(opt.value));
+
+        // Render selected options first
+        selectedOptions.forEach(opt => {
+          const optionDiv = this.createOptionDiv(opt, true);
+          this.optionsContainer.appendChild(optionDiv);
+        });
+
+        // Then unselected options
+        unselectedOptions.forEach(opt => {
+          const optionDiv = this.createOptionDiv(opt, false);
+          this.optionsContainer.appendChild(optionDiv);
+        });
+
+        // If no options match filter, show a message
+        if (filteredOptions.length === 0) {
+          const noResultDiv = document.createElement("div");
+          noResultDiv.className = "option no-result";
+          noResultDiv.textContent = "No options found";
+          noResultDiv.style.color = "#999";
+          noResultDiv.style.padding = "6px 8px";
+          this.optionsContainer.appendChild(noResultDiv);
+        }
+      }
+
+      createOptionDiv(option, isSelected) {
+        const div = document.createElement("div");
+        div.className = "option" + (isSelected ? " selected" : "");
+        div.textContent = option.text;
+        div.dataset.value = option.value;
+        return div;
+      }
+
+      attachEvents() {
+        // Toggle dropdown on click of selected items container
+        this.selectedItemsContainer.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = this.container.classList.contains("open");
+          // Close all other dropdowns first
+          document.querySelectorAll(".custom-multiselect.open").forEach(el => {
+            if (el !== this.container) el.classList.remove("open");
+          });
+          if (wasOpen) {
+            this.container.classList.remove("open");
+          } else {
+            this.container.classList.add("open");
+            this.filterInput.focus();
+            this.filterInput.select();
+          }
+        });
+
+        // Click outside closes dropdown
+        document.addEventListener("click", () => {
+          this.container.classList.remove("open");
+          this.filterText = "";
+          this.filterInput.value = "";
+          this.renderOptions();
+        });
+
+        // Click on dropdown option to select/deselect
+        this.optionsContainer.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const optionDiv = e.target.closest(".option");
+          if (!optionDiv || optionDiv.classList.contains("no-result")) return;
+          const value = optionDiv.dataset.value;
+          if (this.selectedValues.has(value)) {
+            this.selectedValues.delete(value);
+          } else {
+            this.selectedValues.add(value);
+          }
+          this.updateUI();
+          this.filterInput.focus();
+          this.filterInput.select();
+        });
+
+        // Filter input event
+        this.filterInput.addEventListener("input", (e) => {
+          this.filterText = e.target.value;
+          this.renderOptions();
+        });
+
+        // Keyboard navigation inside filter input
+        this.filterInput.addEventListener("keydown", (e) => {
+          const options = Array.from(this.optionsContainer.querySelectorAll(".option:not(.no-result)"));
+          if (options.length === 0) return;
+
+          let currentIndex = options.findIndex(opt => opt.classList.contains("highlight"));
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (currentIndex < options.length - 1) {
+              if (currentIndex >= 0) options[currentIndex].classList.remove("highlight");
+              options[currentIndex + 1].classList.add("highlight");
+            } else if (currentIndex === -1) {
+              options[0].classList.add("highlight");
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (currentIndex > 0) {
+              options[currentIndex].classList.remove("highlight");
+              options[currentIndex - 1].classList.add("highlight");
+            }
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (currentIndex >= 0) {
+              options[currentIndex].click();
+            }
+          } else if (e.key === "Escape") {
+            this.container.classList.remove("open");
+            this.filterText = "";
+            this.filterInput.value = "";
+            this.renderOptions();
+          }
+        });
+      }
+
+      updateUI() {
+        // Update native select element
+        Array.from(this.selectElem.options).forEach(opt => {
+          opt.selected = this.selectedValues.has(opt.value);
+        });
+
+        // Update selected items display
+        this.renderSelectedItems();
+
+        // Re-render dropdown options with selected on top and filtered
+        this.renderOptions();
+      }
+
+      renderSelectedItems() {
+        this.selectedItemsContainer.innerHTML = "";
+        if (this.selectedValues.size === 0) {
+          this.selectedItemsContainer.textContent = "Select options...";
+          this.selectedItemsContainer.style.color = "#999";
+          return;
+        }
+        this.selectedItemsContainer.style.color = "#003366";
+
+        Array.from(this.selectElem.options)
+          .filter(opt => this.selectedValues.has(opt.value))
+          .forEach(opt => {
+            const item = document.createElement("div");
+            item.className = "selected-item";
+            item.textContent = opt.text;
+
+            // Add remove button
+            const removeBtn = document.createElement("span");
+            removeBtn.className = "remove-btn";
+            removeBtn.textContent = "×";
+            removeBtn.title = "Deselect";
+            removeBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              this.selectedValues.delete(opt.value);
+              this.updateUI();
+            });
+
+            item.appendChild(removeBtn);
+            this.selectedItemsContainer.appendChild(item);
+          });
+      }
+
+      syncFromNativeSelect() {
+        // Initialize selectedValues from native select
+        Array.from(this.selectElem.selectedOptions).forEach(opt => {
+          this.selectedValues.add(opt.value);
+        });
+        this.updateUI();
+      }
+    }
+
+    // Initialize all custom multi-selects on page load
+    document.querySelectorAll(".custom-multiselect").forEach(container => {
+      new CustomMultiSelect(container);
+    });
+
+    console.log(userQueries)
+    
+  </script>
+</body>
+</html>

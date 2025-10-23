@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warranty Wizard</title>
+    <style>
+        /* Basic reset and layout */
+        body, html {
+            margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif;
+            background-color: #F1F1F1;
+            overflow-y: hidden;
+        }
+        .banner-container {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            background: url('/static/bg.jpg') no-repeat center center;
+            background-size: cover;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 44px;
+            line-height: 150px;
+            user-select: none;
+        }
+        .logo-image {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            width: 170px;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+        #container {
+            display: flex;
+            height: calc(100% - 150px);
+        }
+        #sidebar {
+            width: 20%;
+            background: white;
+            padding: 1rem;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        #main {
+            width: 80%;
+            padding: 1rem 2rem;
+            overflow-y: auto;
+        }
+        h2 {
+            color: rgb(0, 44, 119);
+        }
+        button, select, input, textarea {
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 5px;
+            border: 2px solid rgb(0, 44, 119);
+            color: rgb(0, 44, 119);
+            background-color: rgb(224, 224, 239);
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: rgb(0, 44, 119);
+            color: white;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            resize: vertical;
+            border: 1px solid #ccc;
+            color: black;
+        }
+        .filter-group {
+            margin-bottom: 1rem;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .reference-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .reference-table th, .reference-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            word-wrap: break-word;
+            max-width: 200px;
+        }
+        .reference-table th {
+            background-color: rgb(0, 44, 119);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        .expander {
+            margin-top: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: white;
+        }
+        .expander-header {
+            padding: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: rgb(224, 224, 239);
+            user-select: none;
+        }
+        .expander-content {
+            display: none;
+            padding: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .expander.expanded .expander-content {
+            display: block;
+        }
+        .summary-text {
+            white-space: pre-wrap;
+            background: white;
+            padding: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 4px 10px rgb(0 0 0 / 0.1);
+            margin-bottom: 1rem;
+            color: black;
+        }
+        .question-box {
+            background-color: rgb(0, 44, 119);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .button-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .button-row > * {
+            flex: 1;
+        }
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .radio-group label {
+            cursor: pointer;
+            color: rgb(0, 44, 119);
+            font-weight: bold;
+        }
+        .radio-group input[type="radio"] {
+            margin-right: 0.3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="banner-container">
+        <img src="/static/logo.png" alt="Logo" class="logo-image" />
+        Warranty Wizard
+    </div>
+    <div id="container">
+        <div id="sidebar">
+            <form id="filters-form">
+                <div class="filter-group">
+                    <label for="industry">Select Industry</label>
+                    <select id="industry" name="Industry" multiple size="4">
+                        {% for option in filter_options.Industry %}
+                        <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="context">Select Context</label>
+                    <select id="context" name="Context" multiple size="4">
+                        {% for option in filter_options.Context %}
+                        <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="service_offerings">Select Service Offerings</label>
+                    <select id="service_offerings" name="Service Offerings" multiple size="4">
+                        {% for option in filter_options['Service Offerings'] %}
+                        <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="nugget_year">Select Year Range</label>
+                    <input type="range" id="nugget_year" name="Nugget Year" min="{{ filter_options['Nugget Year']|min }}" max="{{ filter_options['Nugget Year']|max }}" value="{{ filter_options['Nugget Year']|max }}" />
+                    <div id="year_range_display">{{ filter_options['Nugget Year']|min }} - {{ filter_options['Nugget Year']|max }}</div>
+                </div>
+                <button type="button" id="reset-filters">⭮ Reset Filters</button>
+                <button type="button" id="toggle-more-filters">✚ More Filters</button>
+                <div id="more-filters" style="display:none;">
+                    <div class="filter-group">
+                        <label for="company_name">Select Company Name</label>
+                        <select id="company_name" name="Company Name" multiple size="4">
+                            {% for option in filter_options['Company Name'] %}
+                            <option value="{{ option }}">{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="org_classification">Select Organization Classification</label>
+                        <select id="org_classification" name="Organization Classification" multiple size="4">
+                            {% for option in filter_options['Organization Classification'] %}
+                            <option value="{{ option }}">{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="coverage_type">Select Coverage Type</label>
+                        <select id="coverage_type" name="Coverage Type" multiple size="4">
+                            {% for option in filter_options['Coverage Type'] %}
+                            <option value="{{ option }}">{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="main">
+            <div class="button-row">
+                <button id="new-chat">New Chat</button>
+                <div class="radio-group" id="summary-type-group">
+                    <label><input type="radio" name="summary_type" value="Concise Summary" checked> Concise Summary</label>
+                    <label><input type="radio" name="summary_type" value="Detailed Summary"> Detailed Summary</label>
+                </div>
+            </div>
+            <form id="question-form">
+                <textarea id="question-input" name="question" placeholder="e.g., growth in future?" maxlength="500"></textarea>
+                <button type="submit" id="submit-question">➤</button>
+            </form>
+            <div id="output-area" style="margin-top:1rem;">
+                <!-- Question display -->
+                <div id="display-question" class="question-box" style="display:none;"></div>
+                <!-- Summary display -->
+                <div id="summary-text" class="summary-text" style="display:none;"></div>
+                <!-- Reference expander -->
+                <div class="expander" id="reference-expander" style="display:none;">
+                    <div class="expander-header" onclick="toggleExpander('reference-expander')">Reference ▼</div>
+                    <div class="expander-content" id="reference-content"></div>
+                </div>
+                <!-- Export buttons -->
+                <div id="export-buttons" style="margin-top:1rem; display:none;">
+                    <button id="export-excel">Export Reference to Excel</button>
+                    <button id="export-ppt">Export to PPT</button>
+                </div>
+            </div>
+            <!-- Further questions section -->
+            <div id="further-questions-section" style="margin-top:2rem; display:none;">
+                <h3>Any further question:</h3>
+                <form id="further-question-form">
+                    <textarea id="further-question-input" name="further_question" placeholder="e.g., Can you summarize more?" maxlength="500"></textarea>
+                    <button type="submit" id="submit-further-question">➤</button>
+                </form>
+                <div id="further-questions-output"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle more filters
+        document.getElementById('toggle-more-filters').addEventListener('click', function() {
+            const moreFilters = document.getElementById('more-filters');
+            if (moreFilters.style.display === 'none') {
+                moreFilters.style.display = 'block';
+                this.textContent = '— Less Filters';
+            } else {
+                moreFilters.style.display = 'none';
+                this.textContent = '✚ More Filters';
+            }
+        });
+
+        // Reset filters
+        document.getElementById('reset-filters').addEventListener('click', function() {
+            document.getElementById('filters-form').reset();
+            document.getElementById('year_range_display').textContent = '{{ filter_options["Nugget Year"]|min }} - {{ filter_options["Nugget Year"]|max }}';
+        });
+
+        // Update year range display
+        const yearRangeInput = document.getElementById('nugget_year');
+        const yearRangeDisplay = document.getElementById('year_range_display');
+        yearRangeInput.addEventListener('input', function() {
+            yearRangeDisplay.textContent = '{{ filter_options["Nugget Year"]|min }} - ' + this.value;
+        });
+
+        // Toggle expander content
+        function toggleExpander(id) {
+            const expander = document.getElementById(id);
+            if (expander.classList.contains('expanded')) {
+                expander.classList.remove('expanded');
+                expander.querySelector('.expander-header').textContent = 'Reference ▼';
+            } else {
+                expander.classList.add('expanded');
+                expander.querySelector('.expander-header').textContent = 'Reference ▲';
+            }
+        }
+
+        // Serialize filters form to JSON
+        function getFilters() {
+            const form = document.getElementById('filters-form');
+            const formData = new FormData(form);
+            const filters = {};
+            for (const [key, value] of formData.entries()) {
+                if (!filters[key]) filters[key] = [];
+                filters[key].push(value);
+            }
+            // Special handling for year range slider
+            filters['Nugget Year'] = [{{ filter_options["Nugget Year"]|min }}, parseInt(document.getElementById('nugget_year').value)];
+            return filters;
+        }
+
+        // Submit question form
+        document.getElementById('question-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const question = document.getElementById('question-input').value.trim();
+            if (!question) {
+                alert("Please enter a question.");
+                return;
+            }
+            const summaryType = document.querySelector('input[name="summary_type"]:checked').value;
+            const filters = getFilters();
+
+            // Disable submit button
+            const submitBtn = document.getElementById('submit-question');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '...';
+
+            try {
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question, filters, summary_type: summaryType})
+                });
+                const data = await response.json();
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // Display question and answer
+                    document.getElementById('display-question').textContent = "Question: " + question;
+                    document.getElementById('display-question').style.display = 'block';
+                    document.getElementById('summary-text').textContent = data.answer;
+                    document.getElementById('summary-text').style.display = 'block';
+
+                    // Display reference nuggets if any
+                    const refExpander = document.getElementById('reference-expander');
+                    const refContent = document.getElementById('reference-content');
+                    if (data.relevant_nuggets && data.relevant_nuggets.length > 0) {
+                        refContent.innerHTML = generateReferenceTable(data.relevant_nuggets);
+                        refExpander.style.display = 'block';
+                    } else {
+                        refContent.innerHTML = "<p>No reference information found.</p>";
+                        refExpander.style.display = 'block';
+                    }
+
+                    // Show export buttons
+                    document.getElementById('export-buttons').style.display = 'flex';
+
+                    // Show further questions section
+                    document.getElementById('further-questions-section').style.display = 'block';
+                }
+            } catch (err) {
+                alert("Error submitting question: " + err);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '➤';
+            }
+        });
+
+        // Submit further question form
+        document.getElementById('further-question-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const question = document.getElementById('further-question-input').value.trim();
+            if (!question) {
+                alert("Please enter a further question.");
+                return;
+            }
+            const summaryType = document.querySelector('input[name="summary_type"]:checked').value;
+            const filters = getFilters();
+
+            const submitBtn = document.getElementById('submit-further-question');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '...';
+
+            try {
+                // For demo, reuse /api/ask endpoint; in real app, create /api/further_ask
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question, filters, summary_type: summaryType})
+                });
+                const data = await response.json();
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // Append further question and answer
+                    const container = document.getElementById('further-questions-output');
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'question-box';
+                    qDiv.textContent = "Question: " + question;
+                    const aDiv = document.createElement('div');
+                    aDiv.className = 'summary-text';
+                    aDiv.textContent = data.answer;
+                    container.appendChild(qDiv);
+                    container.appendChild(aDiv);
+                }
+            } catch (err) {
+                alert("Error submitting further question: " + err);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '➤';
+                document.getElementById('further-question-input').value = '';
+            }
+        });
+
+        // New Chat button resets session and UI
+        document.getElementById('new-chat').addEventListener('click', async function() {
+            if (!confirm("Are you sure you want to start a new chat? This will clear all current data.")) return;
+            try {
+                const response = await fetch('/api/reset', {method: 'POST'});
+                const data = await response.json();
+                if (data.message) {
+                    // Reset UI
+                    document.getElementById('display-question').style.display = 'none';
+                    document.getElementById('summary-text').style.display = 'none';
+                    document.getElementById('reference-expander').style.display = 'none';
+                    document.getElementById('reference-content').innerHTML = '';
+                    document.getElementById('export-buttons').style.display = 'none';
+                    document.getElementById('further-questions-section').style.display = 'none';
+                    document.getElementById('further-questions-output').innerHTML = '';
+                    document.getElementById('question-input').value = '';
+                    document.getElementById('further-question-input').value = '';
+                    document.getElementById('filters-form').reset();
+                    document.getElementById('year_range_display').textContent = '{{ filter_options["Nugget Year"]|min }} - {{ filter_options["Nugget Year"]|max }}';
+                }
+            } catch (err) {
+                alert("Error resetting chat: " + err);
+            }
+        });
+
+        // Export buttons
+        document.getElementById('export-excel').addEventListener('click', function() {
+            window.open('/api/export_excel', '_blank');
+        });
+        document.getElementById('export-ppt').addEventListener('click', function() {
+            window.open('/api/export_ppt', '_blank');
+        });
+
+        // Helper to generate reference table HTML
+        function generateReferenceTable(nuggets) {
+            // nuggets is expected to be a list of objects with keys like Nuggets, Source, etc.
+            if (!nuggets.length) return "<p>No reference data.</p>";
+            let html = '<table class="reference-table"><thead><tr>';
+            // Use keys of first object as columns
+            const columns = Object.keys(nuggets[0]);
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            nuggets.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    html += `<td>${row[col] || ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+    </script>
+</body>
+</html>
